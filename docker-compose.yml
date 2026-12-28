@@ -1,4 +1,11 @@
 services:
+  mongodb:
+    image: mongo:7
+    container_name: ecommerce-mongodb
+    restart: always
+    volumes:
+      - mongo_data:/data/db
+
   backend:
     image: ${DOCKER_USERNAME}/ecommerce-backend:${IMAGE_TAG:-latest}
     build:
@@ -11,13 +18,15 @@ services:
       - ./backend/.env
     volumes:
       - backend_uploads:/app/uploads
+    depends_on:
+      - mongodb
 
   frontend:
     image: ${DOCKER_USERNAME}/ecommerce-frontend:${IMAGE_TAG:-latest}
     build:
       context: ./frontend
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:5000}
+        VITE_API_URL: ${VITE_API_URL:-http://3.24.212.220}
     container_name: ecommerce-frontend
     restart: always
     ports:
@@ -26,4 +35,5 @@ services:
       - backend
 
 volumes:
+  mongo_data:
   backend_uploads:
